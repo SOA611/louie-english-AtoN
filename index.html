@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Louie 快樂學英文 (A~O)</title>
+    <style>
+        :root {
+            --primary-color: #FFB347; /* 暖橙色 */
+            --secondary-color: #87CEEB; /* 天空藍 */
+            --accent-green: #77DD77; /* 柔和綠 */
+            --accent-red: #FF6961; /* 柔和紅 */
+            --text-dark: #333333;
+            --text-sentence: #0047AB;
+            --btn-shadow: 0 4px 0 rgba(0,0,0,0.2);
+            --bg-color: #FFF9E6;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 按鈕樣式 */
+        button {
+            border: none;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            box-shadow: var(--btn-shadow);
+            color: white;
+            width: 100%;
+            margin: 8px 0;
+        }
+
+        button:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .btn-primary { background-color: var(--primary-color); }
+        .btn-green { background-color: var(--accent-green); }
+        .btn-red { background-color: var(--accent-red); }
+        .btn-blue { background-color: var(--secondary-color); }
+
+        /* 頁面容器 */
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            overflow-y: auto;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .screen.active { display: flex; }
+
+        /* --- 首頁 --- */
+        .title {
+            font-size: 2.2rem;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #FF8C00;
+            text-shadow: 2px 2px 0px #FFF;
+            line-height: 1.4;
+        }
+
+        .settings-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 350px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 1.1rem;
+        }
+
+        /* --- 學習模式 --- */
+        .card {
+            background: white;
+            border-radius: 25px;
+            width: 90%;
+            max-width: 400px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            flex-grow: 1;
+            max-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .card-letter {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: 2.5rem;
+            color: #ddd;
+            font-weight: bold;
+        }
+
+        .card-emoji {
+            font-size: 8rem;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .card-emoji:active { transform: scale(0.9); }
+
+        .card-word {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .article {
+            font-size: 1.5rem;
+            color: #999;
+            margin-right: 5px;
+        }
+
+        .card-sentence {
+            font-size: 1.3rem;
+            color: var(--text-sentence);
+            min-height: 1.5em;
+            margin-top: 10px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            width: 90%;
+            gap: 15px;
+            max-width: 400px;
+        }
+
+        /* --- 測驗模式 --- */
+        .quiz-emoji-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 95%;
+            max-width: 400px;
+            margin-top: 20px;
+        }
+
+        .quiz-option {
+            background: white;
+            border-radius: 20px;
+            font-size: 4.5rem;
+            padding: 15px 0;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #ddd;
+            border: 3px solid transparent;
+        }
+        .quiz-option:active { box-shadow: none; transform: translateY(4px); }
+
+        .replay-btn {
+            background: #eee;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #555;
+            box-shadow: 0 4px 0 #ccc;
+        }
+
+        /* --- 結算畫面 --- */
+        .stats {
+            font-size: 1.5rem;
+            margin: 20px 0;
+            width: 85%;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .stars { font-size: 3.5rem; margin-bottom: 10px; }
+
+        .mistake-list {
+            width: 90%;
+            max-width: 400px;
+            flex-grow: 1;
+            overflow-y: auto;
+            background: white;
+            border-radius: 15px;
+            padding: 10px;
+            margin-bottom: 20px;
+            text-align: left;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+        }
+
+        .mistake-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .mistake-audio-btn {
+            margin-left: auto;
+            background: var(--secondary-color);
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            box-shadow: none;
+            margin-bottom: 0;
+        }
+
+        /* --- 動畫與特效 --- */
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-30px);}
+            60% {transform: translateY(-15px);}
+        }
+        .anim-bounce { animation: bounce 1s; }
+
+        @keyframes shake {
+            0%, 100% {transform: translateX(0);}
+            10%, 30%, 50%, 70%, 90% {transform: translateX(-10px);}
+            20%, 40%, 60%, 80% {transform: translateX(10px);}
+        }
+        .anim-shake { animation: shake 0.5s; }
+        
+        .bg-green { background-color: #E8F5E9 !important; transition: background 0.3s; }
+        .bg-red { background-color: #FFEBEE !important; transition: background 0.3s; }
+
+        input[type=range] { width: 120px; height: 20px; accent-color: var(--primary-color); }
+    </style>
+</head>
+<body>
+
+    <div id="home" class="screen active">
+        <div class="title">🦁 Louie 快樂學英文 🐻<br><span style="font-size:1.4rem; color:#888">Full Set (A ~ O)</span></div>
+        
+        <div class="settings-panel">
+            <div class="control-group">
+                <label>🗣️ Speed:</label>
+                <input type="range" id="rateSlider" min="0.4" max="1.1" step="0.1" value="0.8">
+                <span id="rateValue" style="font-weight:bold; width:30px;">0.8</span>
+            </div>
+            <div class="control-group" style="justify-content: center; margin-top:10px;">
+                <button class="btn-blue" id="voiceToggle" style="width: 100%; padding: 12px; font-size:1rem;">Change Voice 🎤</button>
+            </div>
+        </div>
+
+        <div style="width: 90%; max-width: 350px;">
+            <button class="btn-primary" onclick="app.startLearn()">📚 START LEARNING</button>
+            <button class="btn-green" onclick="app.startQuiz()">🎮 START QUIZ</button>
+        </div>
+    </div>
+
+    <div id="learn" class="screen">
+        <button onclick="app.goHome()" style="position: absolute; top:15px; left:15px; width:50px; height:50px; border-radius:50%; padding:0; background:#eee; color:#333; font-size:1.8rem; box-shadow:none;">🏠</button>
+        
+        <div class="card" id="learnCard">
+            <div class="card-letter" id="learnLetter">A</div>
+            <div class="card-emoji" id="learnEmoji" onclick="app.playFullCardAudio()">🍎</div>
+            <div class="card-word">
+                <span class="article" id="learnArticle">an</span>
+                <span id="learnWord">Apple</span>
+            </div>
+            <div class="card-sentence" id="learnSentence">It is a red apple.</div>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="btn-blue" onclick="app.prevCard()">⬅️ Back</button>
+            <button class="btn-primary" onclick="app.nextCard()">Next ➡️</button>
+        </div>
+    </div>
+
+    <div id="quiz" class="screen">
+        <div style="position:absolute; top:20px; right:20px; font-size:1.5rem; font-weight:bold; color:#666">
+            <span id="quizProgress">1/10</span>
+        </div>
+        
+        <button class="replay-btn" onclick="app.playQuizQuestion()">🔊</button>
+        <div style="font-size:1.8rem; margin-bottom:15px; font-weight:bold;">Do you know...?</div>
+
+        <div class="quiz-emoji-container" id="quizOptions">
+            </div>
+    </div>
+
+    <div id="result" class="screen">
+        <div class="title" style="margin-bottom:10px;">🎉 Finished!</div>
+        <div class="stars" id="resultStars">⭐⭐⭐⭐⭐</div>
+        
+        <div class="stats">
+            <div style="color:var(--accent-green)">✅ <span id="resCorrect">0</span></div>
+            <div style="color:var(--accent-red)">❌ <span id="resWrong">0</span></div>
+        </div>
+
+        <div class="mistake-list" id="mistakeList">
+            </div>
+
+        <div style="width: 90%; max-width: 400px;">
+            <button class="btn-green" onclick="app.startQuiz()">🔄 Play Again</button>
+            <button class="btn-blue" onclick="app.goHome()">🏠 Home</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Updated Data Source (A ~ O) ---
+        const vocabulary = [
+            // A
+            { letter: 'A', word: 'A', emoji: '🅰️', type: 'letter', sound: "Ah Ah Ah", sentence: "A is for Apple." },
+            { letter: 'A', word: 'Alligator', emoji: '🐊', type: 'word', sound: "Snap! Snap!", sentence: "See the green alligator." },
+            { letter: 'A', word: 'Apple', emoji: '🍎', type: 'word', sound: "Yummy! Crunch!", sentence: "It is a red apple." },
+            { letter: 'A', word: 'Ant', emoji: '🐜', type: 'word', sound: "March! March!", sentence: "The ant is very small." },
+            { letter: 'A', word: 'Ax', emoji: '🪓', type: 'word', sound: "Chop! Chop!", sentence: "He has a sharp ax." },
+            // B
+            { letter: 'B', word: 'B', emoji: '🅱️', type: 'letter', sound: "Buh Buh Buh", sentence: "B is for Ball." },
+            { letter: 'B', word: 'Banana', emoji: '🍌', type: 'word', sound: "Yum! Yum!", sentence: "I like to eat bananas." },
+            { letter: 'B', word: 'Bear', emoji: '🐻', type: 'word', sound: "Roar! Grrr!", sentence: "The bear is big." },
+            { letter: 'B', word: 'Bed', emoji: '🛏️', type: 'word', sound: "Good night!", sentence: "I sleep in my bed." },
+            { letter: 'B', word: 'Bird', emoji: '🐦', type: 'word', sound: "Tweet! Tweet!", sentence: "The bird can fly." },
+            // C
+            { letter: 'C', word: 'C', emoji: '🇨', type: 'letter', sound: "Kuh Kuh Kuh", sentence: "C is for Cat." },
+            { letter: 'C', word: 'Car', emoji: '🚗', type: 'word', sound: "Vroom! Vroom!", sentence: "The red car is fast." },
+            { letter: 'C', word: 'Cat', emoji: '🐱', type: 'word', sound: "Meow! Meow!", sentence: "The cat says meow." },
+            { letter: 'C', word: 'Computer', emoji: '💻', type: 'word', sound: "Beep! Boop!", sentence: "I play on the computer." },
+            { letter: 'C', word: 'Cup', emoji: '🥤', type: 'word', sound: "Glug! Glug!", sentence: "I drink from a cup." },
+            // D
+            { letter: 'D', word: 'D', emoji: '🇩', type: 'letter', sound: "Duh Duh Duh", sentence: "D is for Desk." },
+            { letter: 'D', word: 'Desk', emoji: '🪑', type: 'word', sound: "Tap tap!", sentence: "I sit at my desk." },
+            { letter: 'D', word: 'Dog', emoji: '🐶', type: 'word', sound: "Woof! Woof!", sentence: "The dog runs fast." },
+            { letter: 'D', word: 'Doll', emoji: '🧸', type: 'word', sound: "Giggle!", sentence: "She plays with a doll." },
+            { letter: 'D', word: 'Duck', emoji: '🦆', type: 'word', sound: "Quack! Quack!", sentence: "The duck swims." },
+            // E
+            { letter: 'E', word: 'E', emoji: '🇪', type: 'letter', sound: "Eh Eh Eh", sentence: "E is for Elephant." },
+            { letter: 'E', word: 'Egg', emoji: '🥚', type: 'word', sound: "Crack!", sentence: "I eat an egg." },
+            { letter: 'E', word: 'Elbow', emoji: '💪', type: 'word', sound: "Bend it!", sentence: "This is my elbow." },
+            { letter: 'E', word: 'Elephant', emoji: '🐘', type: 'word', sound: "Pa-woo!", sentence: "Look at the elephant." },
+            { letter: 'E', word: 'Envelope', emoji: '✉️', type: 'word', sound: "Open it!", sentence: "The letter is in the envelope." },
+            // F
+            { letter: 'F', word: 'F', emoji: '🇫', type: 'letter', sound: "Fff Fff Fff", sentence: "F is for Fish." },
+            { letter: 'F', word: 'Fan', emoji: '🪭', type: 'word', sound: "Whoosh!", sentence: "The fan is cool." },
+            { letter: 'F', word: 'Farm', emoji: '🚜', type: 'word', sound: "Moo! Baa!", sentence: "Animals live on the farm." },
+            { letter: 'F', word: 'Fish', emoji: '🐟', type: 'word', sound: "Blub! Blub!", sentence: "The fish is in the water." },
+            { letter: 'F', word: 'Fork', emoji: '🍴', type: 'word', sound: "Eat! Eat!", sentence: "Use a fork to eat." },
+            // G
+            { letter: 'G', word: 'G', emoji: '🇬', type: 'letter', sound: "Guh Guh Guh", sentence: "G is for Goat." },
+            { letter: 'G', word: 'Gift', emoji: '🎁', type: 'word', sound: "Surprise!", sentence: "It is a birthday gift." },
+            { letter: 'G', word: 'Girl', emoji: '👧', type: 'word', sound: "Hello!", sentence: "She is a happy girl." },
+            { letter: 'G', word: 'Goat', emoji: '🐐', type: 'word', sound: "Baa! Baa!", sentence: "The goat eats grass." },
+            { letter: 'G', word: 'Gorilla', emoji: '🦍', type: 'word', sound: "Ooh! Ooh!", sentence: "The gorilla is strong." },
+            // H
+            { letter: 'H', word: 'H', emoji: '🇭', type: 'letter', sound: "Huh Huh Huh", sentence: "H is for House." },
+            { letter: 'H', word: 'Hat', emoji: '🧢', type: 'word', sound: "Put it on!", sentence: "I wear a blue hat." },
+            { letter: 'H', word: 'Horse', emoji: '🐴', type: 'word', sound: "Neigh!", sentence: "The horse runs." },
+            { letter: 'H', word: 'Hot dog', emoji: '🌭', type: 'word', sound: "Yummy!", sentence: "I like hot dogs." },
+            { letter: 'H', word: 'House', emoji: '🏠', type: 'word', sound: "Ding Dong!", sentence: "This is my house." },
+            // I
+            { letter: 'I', word: 'I', emoji: '🇮', type: 'letter', sound: "Ih Ih Ih", sentence: "I is for Ink." },
+            { letter: 'I', word: 'Insect', emoji: '🐛', type: 'word', sound: "Buzz!", sentence: "Look at the insect." },
+            { letter: 'I', word: 'Ink', emoji: '✒️', type: 'word', sound: "Splash!", sentence: "The pen has ink." },
+            { letter: 'I', word: 'Igloo', emoji: '❄️', type: 'word', sound: "Brrr!", sentence: "The igloo is made of ice." },
+            { letter: 'I', word: 'Iguana', emoji: '🦎', type: 'word', sound: "I am green!", sentence: "The iguana is green." },
+            // J
+            { letter: 'J', word: 'J', emoji: '🇯', type: 'letter', sound: "Juh Juh Juh", sentence: "J is for Jet." },
+            { letter: 'J', word: 'Jacket', emoji: '🧥', type: 'word', sound: "Zip it up!", sentence: "Put on your jacket." },
+            { letter: 'J', word: 'Jam', emoji: '🍯', type: 'word', sound: "Sweet!", sentence: "I like strawberry jam." },
+            { letter: 'J', word: 'Jet', emoji: '✈️', type: 'word', sound: "Zoom! Whoosh!", sentence: "The jet flies high." },
+            { letter: 'J', word: 'Juice', emoji: '🧃', type: 'word', sound: "Slurp!", sentence: "Orange juice is yummy." },
+            // K
+            { letter: 'K', word: 'K', emoji: '🇰', type: 'letter', sound: "Kuh Kuh Kuh", sentence: "K is for King." },
+            { letter: 'K', word: 'Kangaroo', emoji: '🦘', type: 'word', sound: "Boing! Boing!", sentence: "The kangaroo can jump." },
+            { letter: 'K', word: 'Key', emoji: '🔑', type: 'word', sound: "Click! Click!", sentence: "I have a key." },
+            { letter: 'K', word: 'King', emoji: '👑', type: 'word', sound: "I am the King!", sentence: "The king wears a crown." },
+            { letter: 'K', word: 'Kite', emoji: '🪁', type: 'word', sound: "Whoosh! Up high!", sentence: "Fly the kite." },
+            // L
+            { letter: 'L', word: 'L', emoji: '🇱', type: 'letter', sound: "Lll Lll Lll", sentence: "L is for Lion." },
+            { letter: 'L', word: 'Lion', emoji: '🦁', type: 'word', sound: "Roar!!!", sentence: "The lion is the king." },
+            { letter: 'L', word: 'Lamp', emoji: '🛋️', type: 'word', sound: "Click! Light on!", sentence: "Turn on the lamp." },
+            { letter: 'L', word: 'Leaf', emoji: '🍃', type: 'word', sound: "Rustle! Rustle!", sentence: "The leaf is green." },
+            { letter: 'L', word: 'Lemon', emoji: '🍋', type: 'word', sound: "Sour! Eww!", sentence: "Lemons are sour." },
+            // M
+            { letter: 'M', word: 'M', emoji: '🇲', type: 'letter', sound: "Mmm Mmm Mmm", sentence: "M is for Monkey." },
+            { letter: 'M', word: 'Monkey', emoji: '🐒', type: 'word', sound: "Ooh ooh aah aah!", sentence: "The monkey climbs." },
+            { letter: 'M', word: 'Milk', emoji: '🥛', type: 'word', sound: "Gulp! Gulp!", sentence: "I drink milk." },
+            { letter: 'M', word: 'Mouse', emoji: '🐭', type: 'word', sound: "Squeak! Squeak!", sentence: "The mouse is tiny." },
+            { letter: 'M', word: 'Money', emoji: '💰', type: 'word', sound: "Cha-ching!", sentence: "I save my money." },
+            { letter: 'M', word: 'Music', emoji: '🎵', type: 'word', sound: "La la la!", sentence: "I love music." },
+            // N (New)
+            { letter: 'N', word: 'N', emoji: '🇳', type: 'letter', sound: "Nnn Nnn Nnn", sentence: "N is for Net." },
+            { letter: 'N', word: 'Net', emoji: '🥅', type: 'word', sound: "Swish!", sentence: "Kick the ball in the net." },
+            { letter: 'N', word: 'Nest', emoji: '🪺', type: 'word', sound: "Chirp chirp!", sentence: "The bird is in the nest." },
+            { letter: 'N', word: 'Nuts', emoji: '🥜', type: 'word', sound: "Crunch!", sentence: "Squirrels love nuts." },
+            { letter: 'N', word: 'Nose', emoji: '👃', type: 'word', sound: "Sniff sniff!", sentence: "I smell with my nose." },
+            // O (New)
+            { letter: 'O', word: 'O', emoji: '🇴', type: 'letter', sound: "Ah Ah Ah", sentence: "O is for Ostrich." },
+            { letter: 'O', word: 'Ostrich', emoji: '🐦', type: 'word', sound: "Boom boom!", sentence: "The ostrich runs fast." },
+            { letter: 'O', word: 'Octopus', emoji: '🐙', type: 'word', sound: "Glub glub!", sentence: "The octopus has eight legs." },
+            { letter: 'O', word: 'Ox', emoji: '🐂', type: 'word', sound: "Moo!", sentence: "The ox is very strong." },
+            { letter: 'O', word: 'Olive', emoji: '🫒', type: 'word', sound: "Yum!", sentence: "I like to eat an olive." }
+        ];
+
+        // --- Logic ---
+        class LouieApp {
+            constructor() {
+                this.synth = window.speechSynthesis;
+                this.selectedVoice = null;
+                this.speechRate = 0.8;
+                
+                // Learn Mode State
+                this.learnIndex = 0;
+                this.learnList = [];
+
+                // Quiz Mode State
+                this.quizQueue = [];
+                this.currentQuizIndex = 0;
+                this.correctCount = 0;
+                this.mistakes = [];
+
+                this.initSettings();
+            }
+
+            // --- Initialization & Settings ---
+            initSettings() {
+                if (this.synth.onvoiceschanged !== undefined) {
+                    this.synth.onvoiceschanged = () => this.selectBestVoice();
+                } else {
+                    this.selectBestVoice();
+                }
+
+                // Slider
+                const slider = document.getElementById('rateSlider');
+                slider.addEventListener('input', (e) => {
+                    this.speechRate = parseFloat(e.target.value);
+                    document.getElementById('rateValue').textContent = this.speechRate;
+                });
+
+                // Voice Toggle
+                document.getElementById('voiceToggle').addEventListener('click', () => {
+                    this.toggleVoice();
+                });
+            }
+
+            selectBestVoice() {
+                const voices = this.synth.getVoices();
+                this.selectedVoice = voices.find(v => v.name.includes("Google US English")) ||
+                                     voices.find(v => v.lang === 'en-US' && v.name.includes("Female")) ||
+                                     voices.find(v => v.lang === 'en-US') ||
+                                     voices.find(v => v.lang.startsWith('en'));
+            }
+
+            toggleVoice() {
+                const voices = this.synth.getVoices().filter(v => v.lang.startsWith('en'));
+                if (voices.length > 1) {
+                    let currentIdx = voices.indexOf(this.selectedVoice);
+                    let nextIdx = (currentIdx + 1) % voices.length;
+                    this.selectedVoice = voices[nextIdx];
+                    this.speak(`Voice changed to ${this.selectedVoice.name}`);
+                }
+            }
+
+            // --- Navigation ---
+            showScreen(id) {
+                this.synth.cancel();
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById(id).classList.add('active');
+            }
+
+            goHome() {
+                this.showScreen('home');
+            }
+
+            // --- TTS Helpers ---
+            speak(text, callback) {
+                if (!text) return;
+                const utter = new SpeechSynthesisUtterance(text);
+                if (this.selectedVoice) utter.voice = this.selectedVoice;
+                utter.rate = this.speechRate;
+                if (callback) utter.onend = callback;
+                this.synth.speak(utter);
+            }
+
+            getArticle(word, type) {
+                // If it's a letter type card (e.g. "A is for Apple"), usually we don't say "a A"
+                // But for consistency with the prompt logic "Article + Word":
+                if (type === 'letter') return '';
+
+                // Special handling for Uncountable or Plural (Force 'the')
+                const forceThe = ['Music', 'Milk', 'Money', 'Nuts'];
+                if (forceThe.includes(word)) return 'the';
+
+                // Standard vowel logic for a/an
+                return /^[aeiou]/i.test(word) ? 'an' : 'a';
+            }
+
+            // --- Learning Mode ---
+            startLearn() {
+                this.learnList = vocabulary;
+                this.learnIndex = 0;
+                this.renderCard();
+                this.showScreen('learn');
+                setTimeout(() => this.playCardIntro(), 500);
+            }
+
+            renderCard() {
+                const item = this.learnList[this.learnIndex];
+                const article = this.getArticle(item.word, item.type);
+                
+                document.getElementById('learnLetter').textContent = item.letter;
+                document.getElementById('learnEmoji').textContent = item.emoji;
+                document.getElementById('learnArticle').textContent = article;
+                document.getElementById('learnWord').textContent = item.word;
+                document.getElementById('learnSentence').textContent = item.sentence;
+
+                const emoji = document.getElementById('learnEmoji');
+                emoji.classList.remove('anim-bounce');
+                void emoji.offsetWidth;
+                emoji.classList.add('anim-bounce');
+            }
+
+            playCardIntro() {
+                this.synth.cancel();
+                const item = this.learnList[this.learnIndex];
+                const article = this.getArticle(item.word, item.type);
+                this.speak(`${article} ${item.word}`);
+            }
+
+            playFullCardAudio() {
+                this.synth.cancel();
+                const item = this.learnList[this.learnIndex];
+                const article = this.getArticle(item.word, item.type);
+                
+                this.speak(`${article} ${item.word}`, () => {
+                    setTimeout(() => {
+                        this.speak(item.sentence, () => {
+                            setTimeout(() => {
+                                this.speak(item.sound);
+                            }, 300);
+                        });
+                    }, 300);
+                });
+            }
+
+            nextCard() {
+                if (this.learnIndex < this.learnList.length - 1) {
+                    this.learnIndex++;
+                    this.renderCard();
+                    this.playCardIntro();
+                }
+            }
+
+            prevCard() {
+                if (this.learnIndex > 0) {
+                    this.learnIndex--;
+                    this.renderCard();
+                    this.playCardIntro();
+                }
+            }
+
+            // --- Quiz Mode ---
+            startQuiz() {
+                const pool = vocabulary;
+                // Shuffle and pick 10 random questions
+                const shuffled = [...pool].sort(() => 0.5 - Math.random());
+                this.quizQueue = shuffled.slice(0, 10);
+                
+                this.currentQuizIndex = 0;
+                this.correctCount = 0;
+                this.mistakes = [];
+                
+                this.showScreen('quiz');
+                this.loadQuizQuestion();
+            }
+
+            loadQuizQuestion() {
+                const q = this.quizQueue[this.currentQuizIndex];
+                document.getElementById('quizProgress').textContent = `${this.currentQuizIndex + 1}/${this.quizQueue.length}`;
+                
+                document.getElementById('quiz').className = "screen active"; 
+                
+                const options = [q];
+                const allDistractors = vocabulary.filter(i => i.word !== q.word);
+                const shuffledDistractors = allDistractors.sort(() => 0.5 - Math.random()).slice(0, 3);
+                options.push(...shuffledDistractors);
+                options.sort(() => 0.5 - Math.random());
+
+                const container = document.getElementById('quizOptions');
+                container.innerHTML = '';
+                
+                options.forEach(opt => {
+                    const btn = document.createElement('div');
+                    btn.className = 'quiz-option';
+                    btn.textContent = opt.emoji;
+                    btn.onclick = () => this.checkAnswer(opt, btn);
+                    container.appendChild(btn);
+                });
+
+                setTimeout(() => this.playQuizQuestion(), 500);
+            }
+
+            playQuizQuestion() {
+                this.synth.cancel();
+                const q = this.quizQueue[this.currentQuizIndex];
+                this.speak(`Do you know... ${q.word}?`);
+            }
+
+            checkAnswer(selected, btnElement) {
+                const currentQ = this.quizQueue[this.currentQuizIndex];
+                const screen = document.getElementById('quiz');
+
+                if (selected.word === currentQ.word) {
+                    this.correctCount++;
+                    this.speak("Good job Louie!");
+                    screen.classList.add('bg-green');
+                    btnElement.classList.add('anim-bounce');
+                    setTimeout(() => this.nextQuizQuestion(), 1500);
+                } else {
+                    this.mistakes.push(currentQ);
+                    this.speak("Oh no, sorry!");
+                    screen.classList.add('bg-red');
+                    btnElement.classList.add('anim-shake');
+                    setTimeout(() => this.nextQuizQuestion(), 1500);
+                }
+            }
+
+            nextQuizQuestion() {
+                this.currentQuizIndex++;
+                if (this.currentQuizIndex < this.quizQueue.length) {
+                    this.loadQuizQuestion();
+                } else {
+                    this.showResults();
+                }
+            }
+
+            // --- Result Mode ---
+            showResults() {
+                this.showScreen('result');
+                document.getElementById('resCorrect').textContent = this.correctCount;
+                document.getElementById('resWrong').textContent = this.mistakes.length;
+                
+                const total = this.quizQueue.length;
+                const percent = this.correctCount / total;
+                let starStr = percent === 1 ? "⭐⭐⭐⭐⭐" : 
+                              percent >= 0.8 ? "⭐⭐⭐⭐" : 
+                              percent >= 0.6 ? "⭐⭐⭐" : 
+                              percent >= 0.4 ? "⭐⭐" : "⭐";
+                document.getElementById('resultStars').textContent = starStr;
+
+                const list = document.getElementById('mistakeList');
+                list.innerHTML = '';
+                if (this.mistakes.length === 0) {
+                    list.innerHTML = '<div style="text-align:center; padding:10px;">Perfect Score! 🏆</div>';
+                } else {
+                    this.mistakes.forEach(m => {
+                        const row = document.createElement('div');
+                        row.className = 'mistake-item';
+                        const article = this.getArticle(m.word, m.type);
+                        
+                        row.innerHTML = `
+                            <span style="font-size:2rem; margin-right:15px;">${m.emoji}</span>
+                            <span style="font-size:1.1rem;">${article} <b>${m.word}</b></span>
+                        `;
+                        
+                        const btn = document.createElement('button');
+                        btn.className = 'mistake-audio-btn';
+                        btn.innerHTML = '🔊';
+                        btn.onclick = () => {
+                            this.synth.cancel();
+                            this.speak(`${article} ${m.word}`);
+                        };
+                        row.appendChild(btn);
+                        list.appendChild(row);
+                    });
+                }
+                
+                if (percent === 1) this.speak("Amazing! Perfect score!");
+                else this.speak("Good job! Keep practicing!");
+            }
+        }
+
+        const app = new LouieApp();
+    </script>
+</body>
+</html>
